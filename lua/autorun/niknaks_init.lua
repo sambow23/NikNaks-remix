@@ -12,37 +12,6 @@ local possible_paths = {
     "includes/modules/niknaks.lua",  -- Standard GMod addon path (relative to lua/)
 }
 
--- Debug: Print some file system info
-print("[NikNaks] Debug: Current working directory info")
-if file and file.Find then
-    local files, dirs = file.Find("*", "LUA")
-    print("[NikNaks] Debug: LUA root contains " .. (#files or 0) .. " files and " .. (#dirs or 0) .. " dirs")
-    if dirs then
-        for i, dir in ipairs(dirs) do
-            print("[NikNaks] Debug: Found dir: " .. dir)
-            if i > 5 then break end -- Limit output
-        end
-    end
-    
-    -- Check if includes directory exists
-    local inc_files, inc_dirs = file.Find("includes/*", "LUA")
-    print("[NikNaks] Debug: includes/ contains " .. (#inc_files or 0) .. " files and " .. (#inc_dirs or 0) .. " dirs")
-    if inc_dirs then
-        for i, dir in ipairs(inc_dirs) do
-            print("[NikNaks] Debug: Found includes subdir: " .. dir)
-        end
-    end
-    
-    -- Check if includes/modules exists
-    local mod_files, mod_dirs = file.Find("includes/modules/*", "LUA")
-    print("[NikNaks] Debug: includes/modules/ contains " .. (#mod_files or 0) .. " files")
-    if mod_files then
-        for i, f in ipairs(mod_files) do
-            print("[NikNaks] Debug: Found module file: " .. f)
-        end
-    end
-end
-
 local success = false
 local niknaks = nil
 local last_error = nil
