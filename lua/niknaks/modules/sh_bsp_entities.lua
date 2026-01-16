@@ -168,6 +168,8 @@ function meta:FindByClass( class )
 	for _, v in pairs( self:GetEntities() ) do
 		local vClass = v.classname
 		if vClass == nil then continue end
+		-- Ensure vClass is a string (sometimes it's a table due to BSP parsing errors)
+		if type(vClass) ~= "string" then continue end
 		if class and string.match( vClass, class ) then
 			t[#t + 1] = v
 		end
