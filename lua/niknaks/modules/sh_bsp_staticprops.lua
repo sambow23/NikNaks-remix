@@ -124,6 +124,13 @@ local version = {}
 		return q + 64
 	end
 
+	-- CSGO maps
+	version[12] = function( f, obj, m )
+		local q = version[11]( f, obj, m )
+		obj.Reserverd = f:ReadULong() -- Seems to be always 0, so probably just reserved for future use.
+		return q + 64
+	end
+
 --- @class StaticProp
 
 --- @param f BitBuffer
@@ -156,14 +163,14 @@ function meta:GetStaticProps()
 	local propVersion = gameLump.version
 	local b = gameLump.buffer	
 
-	if b:Size() < 1 or not NikNaks._Source:find( "niknak" ) then -- This map doesn't have staticprops, or doesn't support them.
+	if b:Size() < 1 or not (NikNaks._Source and NikNaks._Source:find( "niknak" )) then -- This map doesn't have staticprops, or doesn't support them.
 		self._staticprops = {}
 		self._staticprops_mdl = {}
 		return self._staticprops
 	end
 
-	if propVersion > 11 then
-		ErrorNoHalt( self._mapfile .. " has an unknown static-prop version!" )
+	if propVersion > 12 then
+		ErrorNoHalt( self._mapfile .. " has an unknown static-prop version (" .. propVersion .. ")!" )
 		self._staticprops = {}
 		self._staticprops_mdl = {}
 		return self._staticprops
@@ -180,18 +187,20 @@ function meta:GetStaticProps()
 		return self._staticprops
 	end
 
+	local char, match = string.char, string.match
 	for i = 1, n do
 		-- All model-paths are saved as char[128]. Any overflow are nullbytes.
-		local model = ""
-
-		for i2 = 1, 128 do
-			local c = string.char( b:ReadByte() )
-			if string.match( c,"[%w_%-%.%/]" ) then -- Just in case, we check for "valid" chars instead.
-				model = model .. c
+		local parts = {}
+		local p = 0
+		for _ = 1, 128 do
+			local c = char( b:ReadByte() )
+			if match( c, "[%w_%-%.%/]" ) then
+				p = p + 1
+				parts[p] = c
 			end
 		end
 
-		self._staticprops_mdl[i] = model
+		self._staticprops_mdl[i] = table.concat( parts )
 	end
 
 	-- Read the leaf-array. (Unused atm). Prob an index for the static props. However each static-prop already hold said data.

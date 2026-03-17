@@ -30,29 +30,13 @@ local string_format, string_sub = string.format, string.sub
 	COLOR.ToLuminance = ColorToLuminance
 
 -- Hex
-	---Converts a color into a hex-string.
-	---@param color Color
-	---@return string
-	function NikNaks.ColorToHex(color)
-		return "#" .. string_format("%02X%02X%02X", color.r, color.g, color.b)
-	end
-	local ColorToHex = NikNaks.ColorToHex
-
-	---Converts a color into a hex-string.
-	---@return string
-	COLOR.ToHex = ColorToHex
-
-	---Converts a hex-stirng into a color.
-	---@param str string
-	---@return Color
-	function NikNaks.HexToColor(str)
-		str = string.gsub(str,"#","")
-		local r = tonumber( string_sub(str,1,2), 16)
-		local g = tonumber( string_sub(str,3,4), 16)
-		local b = tonumber( string_sub(str,5,6), 16)
-		if(r == nil or g == nil or b == nil) then return Color(255,255,255) end
-		return Color(round(r), round(g), round(b))
-	end
+	--- Old function kept for backwards compatibility
+	---@deprecated
+	NikNaks.ColorToHex = COLOR.ToHex
+	
+	--- Old function kept for backwards compatibility
+	--- @deprecated
+	NikNaks.HexToColor = HexToColor
 
 -- CMYK
 
@@ -94,27 +78,17 @@ local string_format, string_sub = string.format, string.sub
 	end
 
 -- Color manipulation
-
-	---Brightens the color by [0-255]-amount.
-	---@param amount number
-	---@return Color
-	function COLOR:SetBrightness(amount)
-		local h,s,l = ColorToHSL(self)
-		l = math.Clamp(amount / 255, 0, 1)
-		return HSLToColor(h,s,l)
-	end
-
 	---Inverts the color.
 	---@return Color
 	function COLOR:Invert()
-		return Color(255 - self.r,255 - self.g,255 - self.b)
+		return Color(255 - self.r,255 - self.g,255 - self.b,self.a)
 	end
 
 	---Turns the color into a gray-scale.
 	---@return Color
 	function COLOR:ToGrayscale()
 		local n = math.Clamp(math.Round(self.r * .299 + self.g * .587 + self.b * .114), 0, 255)
-		return Color(n,n,n)
+		return Color(n,n,n,self.a)
 	end
 
 	---Cartoonify the color.
